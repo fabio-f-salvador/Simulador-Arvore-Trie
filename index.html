@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Árvore Trie</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f5f4;
+      --panel: #ffffff;
+      --panel-soft: #f7f7f6;
+      --surface-soft: #f1f2f3;
+      --surface-hover: #e8eaec;
+      --line: #dfe1e2;
+      --line-strong: #cbd0d4;
+      --text: #222629;
+      --text-secondary: #525a60;
+      --muted: #737b80;
+      --accent: #9b123b;
+      --accent-soft: rgba(155, 18, 59, 0.11);
+      --action: #8b1739;
+      --action-hover: #73122f;
+      --input-bg: #ffffff;
+      --tree-bg: #fafaf9;
+      --tree-grid: rgba(15, 23, 42, 0.045);
+      --edge: #9aa3ab;
+      --code-bg: #f3f4f6;
+      --yellow: #d99b00;
+      --yellow-soft: rgba(217, 155, 0, 0.16);
+      --green: #228653;
+      --green-soft: rgba(34, 134, 83, 0.14);
+      --blue: #1d6fd6;
+      --blue-soft: rgba(29, 111, 214, 0.14);
+      --red: #c42840;
+      --red-soft: rgba(196, 40, 64, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-sans: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #16181a;
+      --panel: #1f2225;
+      --panel-soft: #25292d;
+      --surface-soft: #2a2e33;
+      --surface-hover: #33383e;
+      --line: #34393f;
+      --line-strong: #464d55;
+      --text: #eceeef;
+      --text-secondary: #bcc2c7;
+      --muted: #8f969c;
+      --accent: #d96b88;
+      --accent-soft: rgba(217, 107, 136, 0.16);
+      --action: #ad3958;
+      --action-hover: #c24566;
+      --input-bg: #181b1e;
+      --tree-bg: #181b1e;
+      --tree-grid: rgba(255, 255, 255, 0.035);
+      --edge: #656e77;
+      --code-bg: #171a1d;
+      --yellow: #ffd43b;
+      --yellow-soft: rgba(255, 212, 59, 0.16);
+      --green: #69db7c;
+      --green-soft: rgba(105, 219, 124, 0.16);
+      --blue: #66a8ff;
+      --blue-soft: rgba(102, 168, 255, 0.18);
+      --red: #ff7b72;
+      --red-soft: rgba(255, 123, 114, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brandmark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+      color: var(--accent);
+      flex: none;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      margin: 1px 0 0;
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s, opacity 0.15s;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .btn.primary {
+      background: var(--action);
+      border-color: var(--action);
+      color: #fff;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--action-hover);
+      border-color: var(--action-hover);
+    }
+
+    .btn.prefix {
+      background: var(--blue-soft);
+      border-color: color-mix(in srgb, var(--blue) 40%, var(--line));
+      color: var(--blue);
+    }
+
+    .btn.prefix:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--blue) 22%, transparent);
+    }
+
+    .btn.search {
+      background: var(--green-soft);
+      border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+      color: var(--green);
+    }
+
+    .btn.search:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--green) 22%, transparent);
+    }
+
+    .btn.danger {
+      background: var(--red-soft);
+      border-color: color-mix(in srgb, var(--red) 40%, var(--line));
+      color: var(--red);
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--red) 22%, transparent);
+    }
+
+    .btn.icon-only {
+      padding: 7px;
+      min-width: 32px;
+      height: 32px;
+    }
+
+    .btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Metrics Bar */
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-card small {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-card strong {
+      font: 800 18px/1.2 var(--font-mono);
+      color: var(--text);
+    }
+
+    .metric-card span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-soft);
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Tree Toolbar & Legend */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.cmp { background: var(--yellow); }
+    .dot.end { background: var(--green); }
+    .dot.pre { background: var(--blue); }
+    .dot.rem { background: var(--red); }
+
+    .canvas-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-badge {
+      font: 700 11px var(--font-mono);
+      color: var(--muted);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    /* Tree Stage */
+    .tree-viewport {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      background-color: var(--tree-bg);
+      background-image: radial-gradient(var(--tree-grid) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .tree-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    #treeCamera {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #treeStage {
+      position: relative;
+    }
+
+    #edges {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+    }
+
+    .edge-path.visited {
+      stroke: var(--yellow);
+      stroke-width: 3;
+    }
+
+    .edge-path.found {
+      stroke: var(--green);
+      stroke-width: 3;
+    }
+
+    .edge-path.prefix-sub {
+      stroke: var(--blue);
+      stroke-width: 2.8;
+    }
+
+    .edge-path.removing {
+      stroke: var(--red);
+      stroke-width: 3;
+      stroke-dasharray: 5 4;
+    }
+
+    #nodes {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Node Base (Círculos) */
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .node:hover {
+      z-index: 8;
+    }
+
+    .node .sp {
+      position: relative;
+      flex: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 2.5px solid var(--line-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s, outline-color 0.2s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    .node:hover .sp {
+      transform: scale(1.1);
+      border-color: var(--accent);
+    }
+
+    .node.is-root .sp {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .node .sp b {
+      font: 800 16px/1 var(--font-mono);
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* Node States */
+    .node.terminal .sp {
+      border-color: var(--green);
+      background: color-mix(in srgb, var(--green) 15%, var(--panel));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 20%, transparent), 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .node.visited .sp {
+      border-color: var(--yellow);
+      background: color-mix(in srgb, var(--yellow) 16%, var(--panel));
+    }
+
+    .node.compare .sp {
+      border-color: var(--yellow);
+      background: color-mix(in srgb, var(--yellow) 24%, var(--panel));
+      outline: 3px solid color-mix(in srgb, var(--yellow) 55%, transparent);
+      outline-offset: 2px;
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--yellow) 45%, transparent));
+      transform: scale(1.12);
+    }
+
+    .node.found .sp {
+      border-color: var(--green);
+      background: color-mix(in srgb, var(--green) 24%, var(--panel));
+      outline: 3px solid color-mix(in srgb, var(--green) 55%, transparent);
+      outline-offset: 2px;
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--green) 50%, transparent));
+      transform: scale(1.14);
+    }
+
+    .node.prefix-match .sp {
+      border-color: var(--blue);
+      background: color-mix(in srgb, var(--blue) 18%, var(--panel));
+      outline: 2.5px solid color-mix(in srgb, var(--blue) 50%, transparent);
+      outline-offset: 2px;
+    }
+
+    .node.removing .sp {
+      border-color: var(--red);
+      background: color-mix(in srgb, var(--red) 20%, var(--panel));
+      outline: 3px solid color-mix(in srgb, var(--red) 55%, transparent);
+      outline-offset: 2px;
+      animation: shakeFade 0.35s ease-in-out;
+    }
+
+    .node.new-node .sp {
+      animation: bounceIn 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .terminal-mark {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      font: 900 11px/1 var(--font-mono);
+      color: #fff;
+      background: var(--green);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.35) translateY(-10px); opacity: 0.2; }
+      65% { transform: scale(1.16) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes shakeFade {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.08) rotate(-5deg); }
+      65% { transform: scale(0.88) rotate(5deg); opacity: 0.6; }
+    }
+
+    /* Floating Tooltip inside Viewport */
+    .node-tooltip {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      min-width: 175px;
+      max-width: 240px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s, transform 0.14s;
+    }
+
+    .node-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .node-tooltip .tt-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .node-tooltip code {
+      font-family: var(--font-mono);
+      background: var(--surface-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    .node-tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+
+    .node-tooltip .tt-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .tt-badge.yes { background: var(--green-soft); color: var(--green); }
+    .tt-badge.no  { background: var(--surface-soft); color: var(--muted); }
+
+    /* Empty Hint Overlay */
+    .empty-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Words Section */
+    .words-section {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .words-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .words-head h3 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .words-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .words {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px 3px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      font: 600 12.5px/1.3 var(--font-mono);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+
+    .word-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .word-chip.matched {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .word-chip.exact {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .word-chip .chip-text {
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+    }
+
+    .word-chip .chip-del {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .word-chip .chip-del:hover {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    /* Input & Live Suggestions */
+    .input-group {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .input-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .input-label-row label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input-label-row span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .live-suggestions {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-height: 22px;
+    }
+
+    .live-suggestions small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sug-pill {
+      border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line));
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font: 600 11.5px var(--font-mono);
+      cursor: pointer;
+    }
+
+    .sug-pill:hover {
+      filter: brightness(1.08);
+    }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ops-utility {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    /* Playback & Speed Controls */
+    .playback-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .playback-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-toggle input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    #nextStepBtn {
+      margin-left: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Presets */
+    .presets-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .presets-box small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .presets-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Status Box */
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      min-height: 66px;
+    }
+
+    .status strong {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--text);
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .status .complexity-pill {
+      font: 700 10.5px var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text-secondary);
+    }
+
+    .status.success { border-left-color: var(--green); }
+    .status.info    { border-left-color: var(--blue); }
+    .status.working { border-left-color: var(--yellow); }
+    .status.error   { border-left-color: var(--red); }
+
+    /* Didactic Panel (Pseudocode / History Tabs) */
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pseudocode {
+      margin: 0;
+      padding: 8px 0;
+      background: var(--code-bg);
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font: 12px/1.6 var(--font-mono);
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 10px;
+      padding: 1.5px 10px;
+      color: var(--text-secondary);
+      border-left: 3px solid transparent;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      white-space: pre;
+    }
+
+    .code-line .ln {
+      color: var(--muted);
+      opacity: 0.6;
+      user-select: none;
+      width: 14px;
+      text-align: right;
+      flex: none;
+    }
+
+    .code-line.active {
+      background: var(--yellow-soft);
+      border-left-color: var(--yellow);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .code-line.active-ok {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .code-line.active-err {
+      background: var(--red-soft);
+      border-left-color: var(--red);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-item code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .history-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .tag-insert { background: var(--accent-soft); color: var(--accent); }
+    .tag-search { background: var(--green-soft); color: var(--green); }
+    .tag-prefix { background: var(--blue-soft); color: var(--blue); }
+    .tag-remove { background: var(--red-soft); color: var(--red); }
+
+    .footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .tree-viewport {
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 10px;
+      }
+      .metrics-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .tree-viewport {
+        height: 310px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="brandmark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.5"></circle>
+            <circle cx="6" cy="18" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <circle cx="18" cy="18" r="2.5"></circle>
+            <path d="M12 7.5V15.5"></path>
+            <path d="M10.4 7L7 15.6"></path>
+            <path d="M13.6 7L17 15.6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Simulador de Árvore Trie</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" id="themeBtn" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
+          <span id="themeLabel">Escuro</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="metrics-bar" aria-label="Métricas da árvore">
+      <div class="metric-card">
+        <small>Palavras</small>
+        <div class="metric-value">
+          <strong id="mWords">0</strong>
+          <span>cadastradas</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <small>Nós na Trie</small>
+        <div class="metric-value">
+          <strong id="mNodes">1</strong>
+          <span>incluindo raiz ε</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <small>Altura máxima</small>
+        <div class="metric-value">
+          <strong id="mHeight">0</strong>
+          <span>maior palavra</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <small>Economia de prefixos</small>
+        <div class="metric-value">
+          <strong id="mSavings">0%</strong>
+          <span id="mSavingsDetail">0 / 0 letras</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Visualização da Árvore -->
+      <section class="panel" aria-label="Visualização da árvore">
+        <div class="panel-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2>Visualização da árvore</h2>
+            <div class="legend">
+              <span><i class="dot cmp"></i> Percurso</span>
+              <span><i class="dot end"></i> Fim de palavra (✓)</span>
+              <span><i class="dot pre"></i> Prefixo</span>
+              <span><i class="dot rem"></i> Poda</span>
+            </div>
+          </div>
+
+          <div class="canvas-controls">
+            <button class="btn icon-only" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+            <span class="zoom-badge" id="zoomBadge">100%</span>
+            <button class="btn icon-only" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+            <button class="btn icon-only" id="fitBtn" title="Centralizar e ajustar árvore à tela" aria-label="Ajustar à tela">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+            <button class="btn icon-only" id="exportSvgBtn" title="Exportar árvore como SVG" aria-label="Exportar SVG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="tree-viewport" id="viewport">
+          <div id="treeCamera">
+            <div id="treeStage">
+              <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+          <div class="node-tooltip" id="tooltip" role="tooltip"></div>
+          <div class="empty-hint" id="canvasHint">Arraste para mover · Passe o mouse nos nós para inspecionar</div>
+        </div>
+
+        <div class="words-section">
+          <div class="words-head">
+            <h3>Palavras armazenadas (<span id="wordsCount">0</span>)</h3>
+            <span class="words-hint">Clique em uma palavra para buscar ou no × para remover</span>
+          </div>
+          <div class="words" id="words"></div>
+        </div>
+      </section>
+
+      <!-- Painel Lateral de Operações e Didática -->
+      <aside class="sidebar">
+        <section class="panel operations" aria-label="Operações da Trie">
+          <div class="panel-head">
+            <h2>Operações</h2>
+            <button class="btn" id="skipBtn" style="padding:3px 8px;font-size:11.5px" disabled>Pular animação</button>
+          </div>
+
+          <div class="panel-body">
+            <div class="input-group">
+              <div class="input-label-row">
+                <label for="value">Palavra ou prefixo</label>
+                <span>Lote: separe por vírgula</span>
+              </div>
+              <input
+                id="value"
+                class="text-input"
+                type="text"
+                placeholder="Ex: casa ou gato, galo, pato"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="120"
+              />
+              <div class="live-suggestions" id="liveSuggestions"></div>
+            </div>
+
+            <div class="ops-grid">
+              <button class="btn primary" id="insert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Inserir
+              </button>
+              <button class="btn search" id="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Buscar
+              </button>
+              <button class="btn prefix" id="prefix">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="17.5" cy="15.5" r="2.5"/><path d="M19.5 17.5L21 19"/></svg>
+                Prefixo
+              </button>
+              <button class="btn danger" id="remove">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                Remover
+              </button>
+            </div>
+
+            <div class="ops-utility">
+              <button class="btn" id="undoBtn" disabled title="Desfazer última alteração">Desfazer</button>
+              <button class="btn" id="clearBtn" title="Esvaziar árvore">Limpar</button>
+              <button class="btn" id="randomBtn" title="Carregar exemplo aleatório">Aleatório</button>
+            </div>
+
+            <div class="playback-box">
+              <div class="playback-row">
+                <span>Velocidade</span>
+                <div class="speed-group" role="group" aria-label="Velocidade da animação">
+                  <button class="speed-btn" data-speed="720">Lento</button>
+                  <button class="speed-btn active" data-speed="340">Normal</button>
+                  <button class="speed-btn" data-speed="120">Rápido</button>
+                  <button class="speed-btn" data-speed="0">Direto</button>
+                </div>
+              </div>
+              <div class="step-controls">
+                <label class="step-toggle">
+                  <input type="checkbox" id="stepModeCheck" />
+                  Modo passo a passo
+                </label>
+                <button class="btn primary hidden" id="nextStepBtn">Próximo →</button>
+              </div>
+            </div>
+
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+
+            <div class="presets-box">
+              <small>Conjuntos de exemplo</small>
+              <div class="presets-list" id="presetsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Painel Didático -->
+        <section class="panel" aria-label="Pseudocódigo e histórico">
+          <div class="panel-head">
+            <div class="tabs" role="tablist">
+              <button class="tab-btn active" data-tab="code" role="tab" aria-selected="true">Pseudocódigo</button>
+              <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">Histórico</button>
+            </div>
+            <span id="algoName" style="font:700 11px var(--font-mono);color:var(--muted)">inserir(palavra)</span>
+          </div>
+
+          <div class="panel-body" style="padding:10px 12px">
+            <div id="tabCode">
+              <div class="pseudocode" id="pseudocode"></div>
+            </div>
+            <div id="tabHistory" class="hidden">
+              <div class="history-list" id="historyList"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>Dica: use <strong>Enter</strong> para inserir, <strong>Ctrl + Scroll</strong> para zoom e clique nos chips de palavras.</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      /* ===================== DADOS & EXEMPLOS ===================== */
+      const PRESETS = [
+        { name: 'Animais', words: ['gato', 'galo', 'pato', 'pata', 'garça'] },
+        { name: 'Frutas', words: ['manga', 'mama', 'maçã', 'mapa', 'mamão'] },
+        { name: 'Prefixos "ca"', words: ['casa', 'casar', 'casamento', 'caso', 'cama', 'capa'] },
+        { name: 'Computação', words: ['dado', 'dados', 'data', 'arvore', 'aresta', 'array'] },
+        { name: 'Bola & Bota', words: ['bola', 'bolo', 'bota', 'bote', 'botão'] },
+        { name: 'Natureza', words: ['flor', 'flora', 'floresta', 'foca', 'foto'] }
+      ];
+
+      const PSEUDOCODE = {
+        insert: {
+          title: 'inserir(palavra)',
+          lines: [
+            'atual ← raiz (ε)',
+            'para cada letra c em palavra:',
+            '  se c não está em atual.filhos:',
+            '    atual.filhos[c] ← novo Nó(c)',
+            '  atual ← atual.filhos[c]',
+            'atual.fimDePalavra ← verdadeiro'
+          ]
+        },
+        search: {
+          title: 'buscar(palavra)',
+          lines: [
+            'atual ← raiz (ε)',
+            'para cada letra c em palavra:',
+            '  se c não está em atual.filhos:',
+            '    retornar FALSO',
+            '  atual ← atual.filhos[c]',
+            'retornar atual.fimDePalavra'
+          ]
+        },
+        prefix: {
+          title: 'buscarPrefixo(prefixo)',
+          lines: [
+            'atual ← raiz (ε)',
+            'para cada letra c em prefixo:',
+            '  se c não está em atual.filhos:',
+            '    retornar [] (vazio)',
+            '  atual ← atual.filhos[c]',
+            'retornar coletarPalavras(atual)'
+          ]
+        },
+        remove: {
+          title: 'remover(palavra)',
+          lines: [
+            'percorrer até o nó final da palavra',
+            'se não existir ou não for fim: parar',
+            'atual.fimDePalavra ← falso',
+            'enquanto nó ≠ raiz sem filhos e não-fim:',
+            '  remover nó do pai (poda)',
+            'concluir remoção preservando prefixos'
+          ]
+        }
+      };
+
+      /* ===================== ESTADO DA TRIE ===================== */
+      function hashKey(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function makeNode(char, prefix) {
+        const key = prefix;
+        const hash = hashKey(key || 'ε');
+        return {
+          c: char,
+          key,
+          hash,
+          children: new Map(),
+          end: false
+        };
+      }
+
+      let root = makeNode('ε', '');
+      let busy = false;
+      let runToken = 0;
+      let speedMs = 340;
+      let skipAnimation = false;
+      let stepMode = false;
+      let stepResolver = null;
+
+      // Destaques visuais atuais
+      let activeNodeKey = null;
+      let foundNodeKey = null;
+      let visitedKeys = new Set();
+      let visitedEdges = new Set(); // "parentKey->childKey"
+      let prefixSubtreeKeys = new Set();
+      let prefixSubtreeEdges = new Set();
+      let removingKey = null;
+      let newlyAddedKeys = new Set();
+      let matchedWords = new Set();
+      let exactWord = null;
+
+      // Histórico de Undo & Log de operações
+      const undoStack = [];
+      const opHistory = [];
+      let currentAlgo = 'insert';
+      let currentPresetIdx = -1;
+
+      // Câmera (Zoom e Pan)
+      const cam = { x: 0, y: 0, scale: 1 };
+      let isDragging = false;
+      let dragStart = { x: 0, y: 0, camX: 0, camY: 0 };
+
+      // Interpolação suave de posições (sincroniza nós DOM + curvas SVG)
+      const renderedPos = new Map(); // key -> { x, y }
+      const targetPos = new Map();   // key -> { x, y }
+      const nodeDomMap = new Map();  // key -> HTMLElement
+      let animFrameId = 0;
+      let stageW = 600;
+      let stageH = 340;
+
+      /* ===================== UTILITÁRIOS DA TRIE ===================== */
+      const sortedChildren = (n) =>
+        [...n.children.values()].sort((a, b) => a.c.localeCompare(b.c, 'pt-BR'));
+
+      function collectWords(n = root, prefix = n.key, out = []) {
+        if (n.end) out.push(prefix);
+        for (const child of sortedChildren(n)) {
+          collectWords(child, prefix + child.c, out);
+        }
+        return out;
+      }
+
+      function countNodes(n = root) {
+        let total = 1;
+        for (const child of n.children.values()) total += countNodes(child);
+        return total;
+      }
+
+      function maxDepth(n = root, d = 0) {
+        let best = d;
+        for (const child of n.children.values()) {
+          best = Math.max(best, maxDepth(child, d + 1));
+        }
+        return best;
+      }
+
+      function addWordInstant(word) {
+        let n = root;
+        let p = '';
+        for (const c of word) {
+          p += c;
+          if (!n.children.has(c)) {
+            n.children.set(c, makeNode(c, p));
+          }
+          n = n.children.get(c);
+        }
+        n.end = true;
+      }
+
+      function snapshotWords() {
+        return collectWords(root, '');
+      }
+
+      function pushUndo() {
+        undoStack.push(snapshotWords());
+        if (undoStack.length > 30) undoStack.shift();
+        $('undoBtn').disabled = undoStack.length === 0;
+      }
+
+      function restoreWords(wordList) {
+        cancelRunning();
+        clearHighlights();
+        root = makeNode('ε', '');
+        for (const w of wordList) addWordInstant(w);
+        renderAll(true);
+      }
+
+      function clearHighlights() {
+        activeNodeKey = null;
+        foundNodeKey = null;
+        visitedKeys.clear();
+        visitedEdges.clear();
+        prefixSubtreeKeys.clear();
+        prefixSubtreeEdges.clear();
+        removingKey = null;
+        newlyAddedKeys.clear();
+        matchedWords.clear();
+        exactWord = null;
+      }
+
+      /* ===================== STATUS, PSEUDOCÓDIGO E HISTÓRICO ===================== */
+      function setStatus(title, msg, kind = '', complexity = '') {
+        const box = $('status');
+        box.className = 'status' + (kind ? ' ' + kind : '');
+        box.replaceChildren();
+        const strong = document.createElement('strong');
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = title;
+        strong.append(titleSpan);
+        if (complexity) {
+          const pill = document.createElement('span');
+          pill.className = 'complexity-pill';
+          pill.textContent = complexity;
+          strong.append(pill);
+        }
+        const body = document.createElement('div');
+        body.textContent = msg;
+        box.append(strong, body);
+      }
+
+      function renderPseudocode(algo = currentAlgo, highlightLine = -1, state = 'active') {
+        currentAlgo = algo;
+        const spec = PSEUDOCODE[algo] || PSEUDOCODE.insert;
+        $('algoName').textContent = spec.title;
+        const container = $('pseudocode');
+        container.replaceChildren();
+        spec.lines.forEach((text, idx) => {
+          const row = document.createElement('div');
+          row.className = 'code-line' + (idx === highlightLine ? ' ' + state : '');
+          const ln = document.createElement('span');
+          ln.className = 'ln';
+          ln.textContent = idx + 1;
+          const code = document.createElement('span');
+          code.textContent = text;
+          row.append(ln, code);
+          container.append(row);
+        });
+      }
+
+      function addHistory(op, target, detail) {
+        opHistory.unshift({ op, target, detail });
+        if (opHistory.length > 25) opHistory.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = $('historyList');
+        list.replaceChildren();
+        if (!opHistory.length) {
+          const empty = document.createElement('div');
+          empty.style.color = 'var(--muted)';
+          empty.style.fontSize = '12px';
+          empty.textContent = 'Nenhuma operação executada ainda.';
+          list.append(empty);
+          return;
+        }
+        const labels = { insert: 'Inserir', search: 'Buscar', prefix: 'Prefixo', remove: 'Remover' };
+        for (const item of opHistory) {
+          const row = document.createElement('div');
+          row.className = 'history-item';
+          const left = document.createElement('div');
+          const tag = document.createElement('span');
+          tag.className = 'history-tag tag-' + item.op;
+          tag.textContent = labels[item.op] || item.op;
+          const code = document.createElement('code');
+          code.style.marginLeft = '6px';
+          code.textContent = item.target;
+          left.append(tag, code);
+
+          const right = document.createElement('span');
+          right.style.color = 'var(--text-secondary)';
+          right.style.fontSize = '11px';
+          right.textContent = item.detail;
+          row.append(left, right);
+          list.append(row);
+        }
+      }
+
+      /* ===================== MÉTRICAS & LISTA DE PALAVRAS ===================== */
+      function renderMetricsAndWords() {
+        const list = collectWords(root, '');
+        const totalNodes = countNodes(root);
+        const charNodes = Math.max(0, totalNodes - 1);
+        const totalChars = list.reduce((sum, w) => sum + w.length, 0);
+        const saved = Math.max(0, totalChars - charNodes);
+        const pct = totalChars > 0 ? Math.round((saved / totalChars) * 100) : 0;
+
+        $('mWords').textContent = list.length;
+        $('mNodes').textContent = totalNodes;
+        $('mHeight').textContent = maxDepth(root);
+        $('mSavings').textContent = pct + '%';
+        $('mSavingsDetail').textContent = `${charNodes} nós / ${totalChars} letras`;
+        $('wordsCount').textContent = list.length;
+
+        const wordsEl = $('words');
+        wordsEl.replaceChildren();
+        if (!list.length) {
+          const empty = document.createElement('span');
+          empty.style.color = 'var(--muted)';
+          empty.style.fontSize = '12.5px';
+          empty.textContent = 'Nenhuma palavra armazenada. Insira uma palavra para iniciar.';
+          wordsEl.append(empty);
+          return;
+        }
+
+        for (const w of list) {
+          const chip = document.createElement('span');
+          chip.className =
+            'word-chip' +
+            (exactWord === w ? ' exact' : '') +
+            (matchedWords.has(w) ? ' matched' : '');
+
+          const textBtn = document.createElement('button');
+          textBtn.type = 'button';
+          textBtn.className = 'chip-text';
+          textBtn.textContent = w;
+          textBtn.title = `Buscar "${w}" na árvore`;
+          textBtn.onclick = () => {
+            if (busy) return;
+            $('value').value = w;
+            updateLiveSuggestions();
+            runOperation('search', w);
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'chip-del';
+          delBtn.textContent = '×';
+          delBtn.title = `Remover "${w}"`;
+          delBtn.setAttribute('aria-label', `Remover ${w}`);
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (busy) return;
+            $('value').value = w;
+            updateLiveSuggestions();
+            runOperation('remove', w);
+          };
+
+          chip.append(textBtn, delBtn);
+          wordsEl.append(chip);
+        }
+      }
+
+      /* ===================== LAYOUT & RENDERIZAÇÃO SUAVE ===================== */
+      function computeLayout() {
+        let leafCount = 0;
+        let depthMax = 0;
+        const nodesList = [];
+
+        function place(node, depth, parent) {
+          depthMax = Math.max(depthMax, depth);
+          const kids = sortedChildren(node);
+          let xUnit;
+          if (kids.length) {
+            const xs = kids.map((c) => place(c, depth + 1, node));
+            xUnit = (xs[0] + xs[xs.length - 1]) / 2;
+          } else {
+            xUnit = leafCount++;
+          }
+          nodesList.push({ node, xUnit, depth, parent });
+          return xUnit;
+        }
+
+        place(root, 0, null);
+
+        const hGap = 74;
+        const vGap = 86;
+        const padX = 56;
+        const padY = 56;
+        const vpW = $('viewport').clientWidth || 640;
+
+        stageW = Math.max(vpW, Math.max(1, leafCount) * hGap + padX * 2);
+        stageH = Math.max(300, depthMax * vGap + padY * 2 + 24);
+
+        const stage = $('treeStage');
+        stage.style.width = stageW + 'px';
+        stage.style.height = stageH + 'px';
+
+        const spanX = (Math.max(1, leafCount) - 1) * hGap;
+        const startX = (stageW - spanX) / 2;
+
+        targetPos.clear();
+        const edgesList = [];
+        for (const item of nodesList) {
+          const x = leafCount === 1 ? stageW / 2 : startX + item.xUnit * hGap;
+          const y = padY + item.depth * vGap;
+          targetPos.set(item.node.key, { x, y });
+          if (item.parent) {
+            edgesList.push({ parent: item.parent, child: item.node });
+          }
+        }
+
+        return { nodesList, edgesList };
+      }
+
+      function createNodeElement(node) {
+        const el = document.createElement('div');
+        el.className = 'node';
+        el.dataset.key = node.key;
+
+        const sp = document.createElement('div');
+        sp.className = 'sp';
+
+        const label = document.createElement('b');
+        label.textContent = node.c;
+        sp.append(label);
+        el.append(sp);
+
+        const mark = document.createElement('span');
+        mark.className = 'terminal-mark hidden';
+        mark.textContent = '✓';
+        el.append(mark);
+
+        el.addEventListener('mouseenter', (e) => showTooltip(node, e));
+        el.addEventListener('mousemove', (e) => moveTooltip(e));
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (busy || !node.key) return;
+          $('value').value = node.key;
+          updateLiveSuggestions();
+          runOperation('prefix', node.key);
+        });
+
+        return el;
+      }
+
+      function applyNodeClasses(el, node) {
+        const key = node.key;
+        el.className =
+          'node' +
+          (key === '' ? ' is-root' : '') +
+          (node.end ? ' terminal' : '') +
+          (visitedKeys.has(key) ? ' visited' : '') +
+          (prefixSubtreeKeys.has(key) ? ' prefix-match' : '') +
+          (activeNodeKey === key ? ' compare' : '') +
+          (foundNodeKey === key ? ' found' : '') +
+          (removingKey === key ? ' removing' : '') +
+          (newlyAddedKeys.has(key) ? ' new-node' : '');
+
+        const mark = el.querySelector('.terminal-mark');
+        if (mark) mark.classList.toggle('hidden', !node.end);
+      }
+
+      function drawEdgesFromRendered(edgesList) {
+        const svg = $('edges');
+        svg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+        svg.replaceChildren();
+
+        const yTopOffset = 21;
+        const yBotOffset = 21;
+
+        for (const { parent, child } of edgesList) {
+          const p = renderedPos.get(parent.key) || targetPos.get(parent.key);
+          const c = renderedPos.get(child.key) || targetPos.get(child.key);
+          if (!p || !c) continue;
+
+          const x1 = p.x;
+          const y1 = p.y + yTopOffset;
+          const x2 = c.x;
+          const y2 = c.y - yBotOffset;
+          const midY = (y1 + y2) / 2;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+
+          const edgeId = `${parent.key}->${child.key}`;
+          let cls = 'edge-path';
+          if (removingKey === child.key) cls += ' removing';
+          else if (foundNodeKey && visitedEdges.has(edgeId)) cls += ' found';
+          else if (prefixSubtreeEdges.has(edgeId)) cls += ' prefix-sub';
+          else if (visitedEdges.has(edgeId)) cls += ' visited';
+
+          path.setAttribute('class', cls);
+          svg.append(path);
+        }
+      }
+
+      let lastEdgesList = [];
+
+      function renderTree(snapImmediate = false) {
+        const { nodesList, edgesList } = computeLayout();
+        lastEdgesList = edgesList;
+
+        const nodesContainer = $('nodes');
+        const aliveKeys = new Set();
+
+        for (const { node, parent } of nodesList) {
+          aliveKeys.add(node.key);
+          let el = nodeDomMap.get(node.key);
+          if (!el) {
+            el = createNodeElement(node);
+            nodeDomMap.set(node.key, el);
+            nodesContainer.append(el);
+            // Nó novo nasce na posição do pai para deslizar suavemente
+            if (!snapImmediate && parent && renderedPos.has(parent.key)) {
+              const pp = renderedPos.get(parent.key);
+              renderedPos.set(node.key, { x: pp.x, y: pp.y });
+            } else {
+              const tp = targetPos.get(node.key);
+              renderedPos.set(node.key, { x: tp.x, y: tp.y });
+            }
+          }
+          applyNodeClasses(el, node);
+        }
+
+        // Remove nós que não existem mais
+        for (const [key, el] of nodeDomMap.entries()) {
+          if (!aliveKeys.has(key)) {
+            el.remove();
+            nodeDomMap.delete(key);
+            renderedPos.delete(key);
+          }
+        }
+
+        cancelAnimationFrame(animFrameId);
+
+        if (snapImmediate) {
+          for (const [key, tp] of targetPos.entries()) {
+            renderedPos.set(key, { x: tp.x, y: tp.y });
+            const el = nodeDomMap.get(key);
+            if (el) {
+              el.style.left = tp.x + 'px';
+              el.style.top = tp.y + 'px';
+            }
+          }
+          drawEdgesFromRendered(edgesList);
+          return;
+        }
+
+        // Interpolação suave em 240ms sincronizando nós DOM + curvas SVG
+        const startTime = performance.now();
+        const duration = 240;
+        const startPos = new Map();
+        for (const [key] of targetPos.entries()) {
+          const rp = renderedPos.get(key) || targetPos.get(key);
+          startPos.set(key, { x: rp.x, y: rp.y });
+        }
+
+        function tick(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          for (const [key, tp] of targetPos.entries()) {
+            const sp = startPos.get(key) || tp;
+            const x = sp.x + (tp.x - sp.x) * ease;
+            const y = sp.y + (tp.y - sp.y) * ease;
+            renderedPos.set(key, { x, y });
+            const el = nodeDomMap.get(key);
+            if (el) {
+              el.style.left = x + 'px';
+              el.style.top = y + 'px';
+            }
+          }
+          drawEdgesFromRendered(lastEdgesList);
+          if (t < 1) {
+            animFrameId = requestAnimationFrame(tick);
+          }
+        }
+
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      function renderAll(fitView = false) {
+        renderTree(fitView);
+        renderMetricsAndWords();
+        updateLiveSuggestions();
+        if (fitView) fitToView();
+      }
+
+      /* ===================== CÂMERA (ZOOM & PAN) ===================== */
+      function applyCamera() {
+        $('treeCamera').style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+        $('zoomBadge').textContent = Math.round(cam.scale * 100) + '%';
+      }
+
+      function fitToView() {
+        const vp = $('viewport');
+        const vw = vp.clientWidth || 640;
+        const vh = vp.clientHeight || 400;
+        const scaleX = (vw - 24) / Math.max(1, stageW);
+        const scaleY = (vh - 36) / Math.max(1, stageH);
+        cam.scale = Math.max(0.45, Math.min(1.08, Math.min(scaleX, scaleY)));
+        cam.x = (vw - stageW * cam.scale) / 2;
+        cam.y = Math.max(12, (vh - stageH * cam.scale) / 2 - 8);
+        applyCamera();
+      }
+
+      function zoomBy(factor, cx = null, cy = null) {
+        const vp = $('viewport');
+        const vw = vp.clientWidth;
+        const vh = vp.clientHeight;
+        const ox = cx === null ? vw / 2 : cx;
+        const oy = cy === null ? vh / 2 : cy;
+        const nextScale = Math.max(0.35, Math.min(2.2, cam.scale * factor));
+        const ratio = nextScale / cam.scale;
+        cam.x = ox - (ox - cam.x) * ratio;
+        cam.y = oy - (oy - cam.y) * ratio;
+        cam.scale = nextScale;
+        applyCamera();
+      }
+
+      const viewport = $('viewport');
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.node')) return;
+        isDragging = true;
+        viewport.classList.add('dragging');
+        viewport.setPointerCapture(e.pointerId);
+        dragStart = { x: e.clientX, y: e.clientY, camX: cam.x, camY: cam.y };
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        cam.x = dragStart.camX + (e.clientX - dragStart.x);
+        cam.y = dragStart.camY + (e.clientY - dragStart.y);
+        applyCamera();
+      });
+      const stopDrag = () => {
+        isDragging = false;
+        viewport.classList.remove('dragging');
+      };
+      viewport.addEventListener('pointerup', stopDrag);
+      viewport.addEventListener('pointercancel', stopDrag);
+      viewport.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        zoomBy(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      /* ===================== TOOLTIP DOS NÓS ===================== */
+      function showTooltip(node, e) {
+        const tt = $('tooltip');
+        const subWords = collectWords(node, node.key);
+        const depth = node.key.length;
+        const prefixLabel = node.key ? `"${node.key}"` : 'ε (raiz)';
+        tt.innerHTML = `
+          <div class="tt-title">
+            <span>Nó <code>${node.c}</code></span>
+            <span class="tt-badge ${node.end ? 'yes' : 'no'}">${node.end ? 'Fim ✓' : 'Interno'}</span>
+          </div>
+          <div class="tt-row"><span>Prefixo:</span><strong>${prefixLabel}</strong></div>
+          <div class="tt-row"><span>Profundidade:</span><strong>${depth}</strong></div>
+          <div class="tt-row"><span>Filhos diretos:</span><strong>${node.children.size}</strong></div>
+          <div class="tt-row"><span>Palavras abaixo:</span><strong>${subWords.length}</strong></div>
+        `;
+        tt.classList.add('visible');
+        moveTooltip(e);
+      }
+
+      function moveTooltip(e) {
+        const tt = $('tooltip');
+        const rect = viewport.getBoundingClientRect();
+        let x = e.clientX - rect.left + 14;
+        let y = e.clientY - rect.top + 14;
+        if (x + 210 > rect.width) x = e.clientX - rect.left - 210;
+        if (y + 130 > rect.height) y = e.clientY - rect.top - 130;
+        tt.style.left = Math.max(8, x) + 'px';
+        tt.style.top = Math.max(8, y) + 'px';
+      }
+
+      function hideTooltip() {
+        $('tooltip').classList.remove('visible');
+      }
+
+      /* ===================== CONTROLE DE PASSO / ANIMAÇÃO ===================== */
+      function cancelRunning() {
+        runToken++;
+        skipAnimation = false;
+        if (stepResolver) {
+          const r = stepResolver;
+          stepResolver = null;
+          r();
+        }
+        busy = false;
+        setControlsDisabled(false);
+      }
+
+      function setControlsDisabled(disabled) {
+        document.querySelectorAll('.ops-grid button, .presets-list button, #clearBtn, #randomBtn').forEach((b) => {
+          b.disabled = disabled;
+        });
+        $('value').disabled = disabled;
+        $('undoBtn').disabled = disabled || undoStack.length === 0;
+        $('skipBtn').disabled = !disabled;
+      }
+
+      async function pauseStep(myToken) {
+        if (myToken !== runToken) throw new Error('CANCELLED');
+        if (skipAnimation || speedMs === 0) return;
+
+        if (stepMode) {
+          $('nextStepBtn').classList.remove('hidden');
+          $('nextStepBtn').disabled = false;
+          await new Promise((resolve) => {
+            stepResolver = resolve;
+          });
+          if (myToken !== runToken) throw new Error('CANCELLED');
+          return;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, speedMs));
+        if (myToken !== runToken) throw new Error('CANCELLED');
+      }
+
+      /* ===================== OPERAÇÕES DA TRIE ===================== */
+      function parseInputWords(raw, allowBatch) {
+        const cleaned = raw.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+        if (!cleaned) return { error: 'Digite pelo menos uma letra para continuar.' };
+        const tokens = allowBatch
+          ? cleaned.split(/[\s,;]+/).filter(Boolean)
+          : [cleaned];
+
+        if (!allowBatch && /[\s,;]/.test(cleaned)) {
+          return { error: 'Para esta operação, digite apenas uma palavra ou prefixo (sem espaços).' };
+        }
+        for (const t of tokens) {
+          if (!/^[\p{L}]{1,20}$/u.test(t)) {
+            return { error: `Entrada inválida: "${t}". Use apenas letras (1 a 20 caracteres).` };
+          }
+        }
+        return { words: [...new Set(tokens)] };
+      }
+
+      async function runOperation(op, forcedInput = null) {
+        if (busy) return;
+        const raw = forcedInput !== null ? forcedInput : $('value').value;
+        const parsed = parseInputWords(raw, op === 'insert');
+
+        if (parsed.error) {
+          setStatus('Entrada inválida', parsed.error, 'error');
+          return;
+        }
+
+        const myToken = ++runToken;
+        busy = true;
+        skipAnimation = false;
+        setControlsDisabled(true);
+        clearHighlights();
+        renderPseudocode(op, 0);
+
+        try {
+          if (op === 'insert') {
+            pushUndo();
+            for (let wi = 0; wi < parsed.words.length; wi++) {
+              const w = parsed.words[wi];
+              clearHighlights();
+              const batchInfo = parsed.words.length > 1 ? ` (${wi + 1}/${parsed.words.length})` : '';
+              await executeInsert(w, myToken, batchInfo);
+            }
+          } else if (op === 'search') {
+            await executeSearch(parsed.words[0], myToken);
+          } else if (op === 'prefix') {
+            await executePrefix(parsed.words[0], myToken);
+          } else if (op === 'remove') {
+            await executeRemove(parsed.words[0], myToken);
+          }
+        } catch (err) {
+          if (err.message !== 'CANCELLED') console.error(err);
+        } finally {
+          if (myToken === runToken) {
+            busy = false;
+            skipAnimation = false;
+            $('nextStepBtn').classList.add('hidden');
+            setControlsDisabled(false);
+            renderMetricsAndWords();
+            updateLiveSuggestions();
+          }
+        }
+      }
+
+      async function executeInsert(word, token, batchInfo = '') {
+        let n = root;
+        let prefix = '';
+        let createdCount = 0;
+
+        activeNodeKey = n.key;
+        visitedKeys.add(n.key);
+        renderPseudocode('insert', 0);
+        setStatus(`Inserindo "${word}"${batchInfo}`, 'Iniciando na raiz ε.', 'working', `O(${word.length})`);
+        renderTree();
+        await pauseStep(token);
+
+        for (let i = 0; i < word.length; i++) {
+          const c = word[i];
+          prefix += c;
+          renderPseudocode('insert', 2);
+
+          if (!n.children.has(c)) {
+            const newNode = makeNode(c, prefix);
+            n.children.set(c, newNode);
+            createdCount++;
+            newlyAddedKeys.add(newNode.key);
+            renderPseudocode('insert', 3);
+            setStatus(`Inserindo "${word}"${batchInfo}`, `Letra "${c}" não existia — criando novo nó.`, 'working', `Passo ${i + 1}/${word.length}`);
+            renderTree();
+            await pauseStep(token);
+          }
+
+          const next = n.children.get(c);
+          visitedEdges.add(`${n.key}->${next.key}`);
+          visitedKeys.add(next.key);
+          activeNodeKey = next.key;
+          n = next;
+
+          renderPseudocode('insert', 4);
+          setStatus(`Inserindo "${word}"${batchInfo}`, `Descendo para a letra "${c}" (prefixo "${prefix}").`, 'working', `Passo ${i + 1}/${word.length}`);
+          renderTree();
+          await pauseStep(token);
+        }
+
+        const existed = n.end;
+        n.end = true;
+        activeNodeKey = null;
+        foundNodeKey = n.key;
+        exactWord = word;
+
+        renderPseudocode('insert', 5, 'active-ok');
+        setStatus(
+          existed ? 'Palavra já cadastrada' : 'Palavra inserida!',
+          existed
+            ? `"${word}" já estava marcada como fim de palavra.`
+            : `"${word}" adicionada com ${createdCount} novo(s) nó(s).`,
+          'success',
+          `O(${word.length})`
+        );
+        addHistory('insert', word, existed ? 'já existia' : `+${createdCount} nó(s)`);
+        renderTree();
+        renderMetricsAndWords();
+        fitIfOverflowing();
+      }
+
+      async function executeSearch(word, token) {
+        let n = root;
+        activeNodeKey = n.key;
+        visitedKeys.add(n.key);
+        renderPseudocode('search', 0);
+        setStatus(`Buscando "${word}"`, 'Começando pela raiz ε.', 'working', `O(${word.length})`);
+        renderTree();
+        await pauseStep(token);
+
+        for (let i = 0; i < word.length; i++) {
+          const c = word[i];
+          renderPseudocode('search', 2);
+          if (!n.children.has(c)) {
+            renderPseudocode('search', 3, 'active-err');
+            setStatus('Palavra não encontrada', `Não existe transição para a letra "${c}" a partir de "${n.key || 'ε'}".`, 'error', `${i + 1} comp.`);
+            addHistory('search', word, 'não encontrada');
+            renderTree();
+            return;
+          }
+          const next = n.children.get(c);
+          visitedEdges.add(`${n.key}->${next.key}`);
+          visitedKeys.add(next.key);
+          activeNodeKey = next.key;
+          n = next;
+          renderPseudocode('search', 4);
+          setStatus(`Buscando "${word}"`, `Encontrada letra "${c}" (prefixo "${n.key}").`, 'working', `Passo ${i + 1}/${word.length}`);
+          renderTree();
+          await pauseStep(token);
+        }
+
+        activeNodeKey = null;
+        if (n.end) {
+          foundNodeKey = n.key;
+          exactWord = word;
+          renderPseudocode('search', 5, 'active-ok');
+          setStatus('Palavra encontrada!', `"${word}" está cadastrada na árvore (nó terminal ✓).`, 'success', `O(${word.length})`);
+          addHistory('search', word, 'encontrada ✓');
+        } else {
+          renderPseudocode('search', 5, 'active-err');
+          setStatus('Não é palavra completa', `O prefixo "${word}" existe, mas o nó final não possui marca ✓.`, 'error', `O(${word.length})`);
+          addHistory('search', word, 'apenas prefixo');
+        }
+        renderTree();
+        renderMetricsAndWords();
+      }
+
+      async function executePrefix(prefix, token) {
+        let n = root;
+        activeNodeKey = n.key;
+        visitedKeys.add(n.key);
+        renderPseudocode('prefix', 0);
+        setStatus(`Buscando prefixo "${prefix}"`, 'Navegando a partir da raiz ε.', 'working', `O(${prefix.length})`);
+        renderTree();
+        await pauseStep(token);
+
+        for (let i = 0; i < prefix.length; i++) {
+          const c = prefix[i];
+          renderPseudocode('prefix', 2);
+          if (!n.children.has(c)) {
+            renderPseudocode('prefix', 3, 'active-err');
+            setStatus('Prefixo não encontrado', `Nenhuma palavra começa com "${prefix}" (faltou "${c}").`, 'error', `${i + 1} comp.`);
+            addHistory('prefix', prefix + '*', '0 palavras');
+            renderTree();
+            return;
+          }
+          const next = n.children.get(c);
+          visitedEdges.add(`${n.key}->${next.key}`);
+          visitedKeys.add(next.key);
+          activeNodeKey = next.key;
+          n = next;
+          renderPseudocode('prefix', 4);
+          setStatus(`Buscando prefixo "${prefix}"`, `Visitando "${c}" (prefixo "${n.key}").`, 'working', `Passo ${i + 1}/${prefix.length}`);
+          renderTree();
+          await pauseStep(token);
+        }
+
+        // Marca toda a subárvore do prefixo
+        function markSubtree(curr) {
+          prefixSubtreeKeys.add(curr.key);
+          for (const child of curr.children.values()) {
+            prefixSubtreeEdges.add(`${curr.key}->${child.key}`);
+            markSubtree(child);
+          }
+        }
+        markSubtree(n);
+        activeNodeKey = null;
+
+        const results = collectWords(n, n.key);
+        results.forEach((w) => matchedWords.add(w));
+
+        renderPseudocode('prefix', 5, 'active-ok');
+        setStatus(
+          `${results.length} sugestão(ões) encontrada(s)`,
+          results.length
+            ? `Palavras com prefixo "${prefix}": ${results.join(', ')}.`
+            : `Nenhuma palavra completa abaixo de "${prefix}".`,
+          'info',
+          `O(${prefix.length} + k)`
+        );
+        addHistory('prefix', prefix + '*', `${results.length} resultado(s)`);
+        renderTree();
+        renderMetricsAndWords();
+      }
+
+      async function executeRemove(word, token) {
+        let n = root;
+        const path = [];
+        activeNodeKey = n.key;
+        visitedKeys.add(n.key);
+        renderPseudocode('remove', 0);
+        setStatus(`Removendo "${word}"`, 'Localizando a palavra a partir da raiz ε.', 'working', `O(${word.length})`);
+        renderTree();
+        await pauseStep(token);
+
+        for (let i = 0; i < word.length; i++) {
+          const c = word[i];
+          if (!n.children.has(c)) {
+            renderPseudocode('remove', 1, 'active-err');
+            setStatus('Não encontrada', `Caminho interrompido na letra "${c}". Nada foi removido.`, 'error');
+            addHistory('remove', word, 'não encontrada');
+            renderTree();
+            return;
+          }
+          const next = n.children.get(c);
+          visitedEdges.add(`${n.key}->${next.key}`);
+          visitedKeys.add(next.key);
+          path.push({ parent: n, char: c, child: next });
+          n = next;
+          activeNodeKey = n.key;
+          setStatus(`Removendo "${word}"`, `Visitando "${c}"...`, 'working', `Passo ${i + 1}/${word.length}`);
+          renderTree();
+          await pauseStep(token);
+        }
+
+        if (!n.end) {
+          renderPseudocode('remove', 1, 'active-err');
+          setStatus('Não encontrada', `"${word}" é apenas prefixo de outra palavra e não tem marca ✓.`, 'error');
+          addHistory('remove', word, 'apenas prefixo');
+          renderTree();
+          return;
+        }
+
+        pushUndo();
+        n.end = false;
+        renderPseudocode('remove', 2);
+        setStatus(`Removendo "${word}"`, 'Marca de fim de palavra (✓) removida. Verificando nós para poda...', 'working');
+        renderTree();
+        renderMetricsAndWords();
+        await pauseStep(token);
+
+        let pruned = 0;
+        for (const step of path.reverse()) {
+          if (step.child.end || step.child.children.size > 0) {
+            setStatus(
+              `Preservando prefixo "${step.child.key}"`,
+              `O nó "${step.char}" ainda é usado por outra palavra — parando a poda.`,
+              'working'
+            );
+            renderPseudocode('remove', 3);
+            activeNodeKey = step.child.key;
+            renderTree();
+            await pauseStep(token);
+            break;
+          }
+
+          removingKey = step.child.key;
+          activeNodeKey = null;
+          renderPseudocode('remove', 4);
+          setStatus(`Podando nó "${step.char}"`, `O nó "${step.char}" não tem filhos nem encerra outra palavra.`, 'working');
+          renderTree();
+          await pauseStep(token);
+
+          step.parent.children.delete(step.char);
+          pruned++;
+          removingKey = null;
+          activeNodeKey = step.parent.key;
+          renderTree();
+        }
+
+        activeNodeKey = null;
+        visitedKeys.clear();
+        visitedEdges.clear();
+        renderPseudocode('remove', 5, 'active-ok');
+        setStatus(
+          'Palavra removida!',
+          `"${word}" removida (${pruned} nó(s) podado(s)). Os demais caminhos foram preservados.`,
+          'success',
+          `O(${word.length})`
+        );
+        addHistory('remove', word, `${pruned} nó(s) podado(s)`);
+        renderTree();
+        renderMetricsAndWords();
+      }
+
+      function fitIfOverflowing() {
+        const vw = viewport.clientWidth || 640;
+        const vh = viewport.clientHeight || 400;
+        if (stageW * cam.scale > vw - 16 || stageH * cam.scale > vh - 16) {
+          fitToView();
+        }
+      }
+
+      /* ===================== AUTOCOMPLETE AO VIVO ===================== */
+      function updateLiveSuggestions() {
+        const container = $('liveSuggestions');
+        container.replaceChildren();
+        const raw = $('value').value.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+        if (!raw || /[\s,;]/.test(raw) || !/^[\p{L}]+$/u.test(raw)) return;
+
+        let n = root;
+        for (const c of raw) {
+          if (!n.children.has(c)) return;
+          n = n.children.get(c);
+        }
+        const matches = collectWords(n, n.key).slice(0, 5);
+        if (!matches.length) return;
+
+        const lbl = document.createElement('small');
+        lbl.textContent = 'Sugestões:';
+        container.append(lbl);
+
+        for (const m of matches) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'sug-pill';
+          pill.textContent = m;
+          pill.onclick = () => {
+            $('value').value = m;
+            updateLiveSuggestions();
+            runOperation('search', m);
+          };
+          container.append(pill);
+        }
+      }
+
+      /* ===================== EXPORTAR SVG ===================== */
+      function exportSvg() {
+        const { nodesList, edgesList } = computeLayout();
+        const styles = getComputedStyle(document.documentElement);
+        const bg = styles.getPropertyValue('--tree-bg').trim() || '#fafaf9';
+        const edgeCol = styles.getPropertyValue('--edge').trim() || '#9aa3ab';
+        const textCol = styles.getPropertyValue('--text').trim() || '#222629';
+        const greenCol = styles.getPropertyValue('--green').trim() || '#228653';
+        const panelCol = styles.getPropertyValue('--panel').trim() || '#ffffff';
+
+        const accentCol = styles.getPropertyValue('--accent').trim() || '#9b123b';
+
+        let parts = [];
+        parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${stageW}" height="${stageH}" viewBox="0 0 ${stageW} ${stageH}">`);
+        parts.push(`<rect width="100%" height="100%" fill="${bg}"/>`);
+
+        for (const { parent, child } of edgesList) {
+          const p = targetPos.get(parent.key);
+          const c = targetPos.get(child.key);
+          const y1 = p.y + 21, y2 = c.y - 21, my = (y1 + y2) / 2;
+          parts.push(`<path d="M ${p.x} ${y1} C ${p.x} ${my}, ${c.x} ${my}, ${c.x} ${y2}" fill="none" stroke="${edgeCol}" stroke-width="2"/>`);
+        }
+
+        for (const { node } of nodesList) {
+          const p = targetPos.get(node.key);
+          const stroke = node.end ? greenCol : (node.key === '' ? accentCol : edgeCol);
+          parts.push(`<circle cx="${p.x}" cy="${p.y}" r="21" fill="${panelCol}" stroke="${stroke}" stroke-width="${node.end || node.key === '' ? 2.5 : 2}"/>`);
+          parts.push(`<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-family="monospace" font-weight="800" font-size="16" fill="${textCol}">${node.c}</text>`);
+          if (node.end) {
+            parts.push(`<circle cx="${p.x + 15}" cy="${p.y + 15}" r="9" fill="${greenCol}"/>`);
+            parts.push(`<text x="${p.x + 15}" y="${p.y + 19}" text-anchor="middle" font-family="monospace" font-weight="900" font-size="11" fill="#ffffff">✓</text>`);
+          }
+        }
+        parts.push('</svg>');
+
+        const blob = new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'arvore-trie.svg';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('SVG exportado', 'Imagem vetorial da árvore salva como arvore-trie.svg.', 'success');
+      }
+
+      /* ===================== PRESETS & INICIALIZAÇÃO ===================== */
+      function loadPreset(index, recordUndo = true) {
+        if (busy) return;
+        if (recordUndo && snapshotWords().length) pushUndo();
+        currentPresetIdx = index;
+        const preset = PRESETS[index];
+        clearHighlights();
+        root = makeNode('ε', '');
+        for (const w of preset.words) addWordInstant(w);
+        renderAll(true);
+        renderPseudocode('insert', -1);
+        setStatus(
+          `Exemplo: ${preset.name}`,
+          'Insira, busque uma palavra exata, explore prefixos ou remova palavras para observar a poda.',
+          '',
+          'O(m)'
+        );
+      }
+
+      function initPresets() {
+        const box = $('presetsList');
+        PRESETS.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.textContent = p.name;
+          btn.title = p.words.join(', ');
+          btn.onclick = () => loadPreset(idx, true);
+          box.append(btn);
+        });
+      }
+
+      /* ===================== EVENTOS DA INTERFACE ===================== */
+      $('insert').onclick = () => runOperation('insert');
+      $('search').onclick = () => runOperation('search');
+      $('prefix').onclick = () => runOperation('prefix');
+      $('remove').onclick = () => runOperation('remove');
+
+      $('value').addEventListener('input', updateLiveSuggestions);
+      $('value').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runOperation('insert');
+      });
+
+      $('undoBtn').onclick = () => {
+        if (!undoStack.length) return;
+        const prev = undoStack.pop();
+        $('undoBtn').disabled = undoStack.length === 0;
+        restoreWords(prev);
+        setStatus('Ação desfeita', 'O estado anterior da árvore foi restaurado.', 'info');
+      };
+
+      $('clearBtn').onclick = () => {
+        if (busy) return;
+        if (snapshotWords().length) pushUndo();
+        clearHighlights();
+        root = makeNode('ε', '');
+        renderAll(true);
+        setStatus('Árvore limpa', 'Insira uma ou mais palavras (separadas por vírgula) para começar.');
+      };
+
+      $('randomBtn').onclick = () => {
+        const choices = PRESETS.map((_, i) => i).filter((i) => i !== currentPresetIdx);
+        const next = choices[Math.floor(Math.random() * choices.length)];
+        loadPreset(next, true);
+      };
+
+      // Velocidade
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          speedMs = Number(btn.dataset.speed);
+        };
+      });
+
+      // Modo passo a passo
+      $('stepModeCheck').addEventListener('change', (e) => {
+        stepMode = e.target.checked;
+        if (!stepMode && stepResolver) {
+          const r = stepResolver;
+          stepResolver = null;
+          $('nextStepBtn').classList.add('hidden');
+          r();
+        }
+      });
+
+      $('nextStepBtn').onclick = () => {
+        if (stepResolver) {
+          const r = stepResolver;
+          stepResolver = null;
+          r();
+        }
+      };
+
+      $('skipBtn').onclick = () => {
+        skipAnimation = true;
+        if (stepResolver) {
+          const r = stepResolver;
+          stepResolver = null;
+          r();
+        }
+      };
+
+      // Atalho de teclado no modo passo a passo
+      window.addEventListener('keydown', (e) => {
+        if (stepResolver && (e.key === 'ArrowRight' || (e.key === ' ' && document.activeElement !== $('value')))) {
+          e.preventDefault();
+          const r = stepResolver;
+          stepResolver = null;
+          r();
+        }
+      });
+
+      // Zoom e exportação
+      $('zoomIn').onclick = () => zoomBy(1.18);
+      $('zoomOut').onclick = () => zoomBy(0.84);
+      $('fitBtn').onclick = () => fitToView();
+      $('exportSvgBtn').onclick = exportSvg;
+
+      // Tema Claro / Escuro
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        $('themeLabel').textContent = theme === 'dark' ? 'Claro' : 'Escuro';
+        try { localStorage.setItem('trie.theme', theme); } catch (_) {}
+      }
+
+      $('themeBtn').onclick = () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      };
+
+      // Abas Pseudocódigo / Histórico
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          const tab = btn.dataset.tab;
+          $('tabCode').classList.toggle('hidden', tab !== 'code');
+          $('tabHistory').classList.toggle('hidden', tab !== 'history');
+        };
+      });
+
+      // Inicialização
+      try {
+        const savedTheme = localStorage.getItem('trie.theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+      } catch (_) {}
+
+      initPresets();
+      renderHistory();
+      loadPreset(0, false);
+
+      window.addEventListener('resize', () => {
+        renderTree(true);
+        fitToView();
+      });
+
+      // Compatibilidade de auto-ajuste quando embutido em iframe
+      (function autoFitIframe() {
+        const app = document.querySelector('.app');
+        let frame;
+        try { frame = window.frameElement; } catch (_) { return; }
+        if (!frame || !app) return;
+        const container = frame.closest('.simulator-frame');
+        if (container) container.style.minHeight = '0px';
+        let pending = 0;
+        function fit() {
+          cancelAnimationFrame(pending);
+          pending = requestAnimationFrame(() => {
+            const height = Math.ceil(app.getBoundingClientRect().height + 10);
+            if (frame.style.height !== height + 'px') frame.style.height = height + 'px';
+          });
+        }
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(app);
+        window.addEventListener('load', fit);
+        fit();
+      })();
+    })();
+  </script>
+</body>
+</html>

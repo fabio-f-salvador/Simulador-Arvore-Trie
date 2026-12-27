@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Preview da interface do Simulador de Árvore Trie">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f5f6"/>
+      <stop offset="50%" stop-color="#f3f4f6"/>
+      <stop offset="100%" stop-color="#eceff3"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#cbd5e1" opacity="0.65"/>
+    </pattern>
+    <filter id="winShadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+    <clipPath id="winClip">
+      <rect x="28" y="22" width="1144" height="676" rx="18"/>
+    </clipPath>
+    <style>
+      .sans { font-family: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Fundo externo -->
+  <rect width="1200" height="720" fill="url(#bgGrad)"/>
+
+  <!-- Janela principal -->
+  <g filter="url(#winShadow)">
+    <rect x="28" y="22" width="1144" height="676" rx="18" fill="#f5f5f4" stroke="#d8dcdf" stroke-width="1.2"/>
+  </g>
+
+  <g clip-path="url(#winClip)">
+    <!-- Barra superior estilo navegador -->
+    <rect x="28" y="22" width="1144" height="36" fill="#eceeed"/>
+    <line x1="28" y1="58" x2="1172" y2="58" stroke="#dfe1e2" stroke-width="1"/>
+    <circle cx="50" cy="40" r="5.5" fill="#ff5f57"/>
+    <circle cx="68" cy="40" r="5.5" fill="#febc2e"/>
+    <circle cx="86" cy="40" r="5.5" fill="#28c840"/>
+    <rect x="440" y="29" width="320" height="22" rx="6" fill="#ffffff" stroke="#d8dcdf"/>
+    <text x="600" y="44" text-anchor="middle" class="mono" font-size="11" fill="#64748b">simulador-trie / index.html</text>
+
+    <!-- Header do App -->
+    <rect x="52" y="72" width="38" height="38" rx="11" fill="#f7e6eb" stroke="#e4c2cc"/>
+    <g stroke="#9b123b" stroke-width="1.9" fill="none" stroke-linecap="round">
+      <circle cx="71" cy="82" r="2.2"/>
+      <circle cx="64" cy="99" r="2.2"/>
+      <circle cx="71" cy="99" r="2.2"/>
+      <circle cx="78" cy="99" r="2.2"/>
+      <path d="M71 84.5V96.5M69.6 84L65.2 96.8M72.4 84L76.8 96.8"/>
+    </g>
+    <text x="102" y="98" class="sans" font-size="22" font-weight="800" fill="#222629" letter-spacing="-0.4">Simulador de Árvore Trie</text>
+
+    <!-- Botão Tema -->
+    <rect x="1064" y="76" width="84" height="30" rx="8" fill="#f1f2f3" stroke="#cbd0d4"/>
+    <circle cx="1083" cy="91" r="6" fill="none" stroke="#222629" stroke-width="1.6"/>
+    <path d="M1083 85v12a6 6 0 0 0 0-12z" fill="#222629"/>
+    <text x="1096" y="95" class="sans" font-size="12" font-weight="600" fill="#222629">Escuro</text>
+
+    <!-- Barra de 4 Métricas -->
+    <g>
+      <!-- Card 1 -->
+      <rect x="52" y="122" width="265" height="54" rx="11" fill="#ffffff" stroke="#dfe1e2"/>
+      <text x="66" y="139" class="sans" font-size="10.5" font-weight="700" fill="#737b80" letter-spacing="0.5">PALAVRAS</text>
+      <text x="66" y="164" class="mono" font-size="18" font-weight="800" fill="#222629">5</text>
+      <text x="84" y="164" class="sans" font-size="11.5" fill="#525a60">cadastradas</text>
+
+      <!-- Card 2 -->
+      <rect x="329" y="122" width="265" height="54" rx="11" fill="#ffffff" stroke="#dfe1e2"/>
+      <text x="343" y="139" class="sans" font-size="10.5" font-weight="700" fill="#737b80" letter-spacing="0.5">NÓS NA TRIE</text>
+      <text x="343" y="164" class="mono" font-size="18" font-weight="800" fill="#222629">14</text>
+      <text x="372" y="164" class="sans" font-size="11.5" fill="#525a60">incluindo raiz ε</text>
+
+      <!-- Card 3 -->
+      <rect x="606" y="122" width="265" height="54" rx="11" fill="#ffffff" stroke="#dfe1e2"/>
+      <text x="620" y="139" class="sans" font-size="10.5" font-weight="700" fill="#737b80" letter-spacing="0.5">ALTURA MÁXIMA</text>
+      <text x="620" y="164" class="mono" font-size="18" font-weight="800" fill="#222629">4</text>
+      <text x="638" y="164" class="sans" font-size="11.5" fill="#525a60">maior palavra</text>
+
+      <!-- Card 4 -->
+      <rect x="883" y="122" width="265" height="54" rx="11" fill="#ffffff" stroke="#dfe1e2"/>
+      <text x="897" y="139" class="sans" font-size="10.5" font-weight="700" fill="#737b80" letter-spacing="0.5">ECONOMIA DE PREFIXOS</text>
+      <text x="897" y="164" class="mono" font-size="18" font-weight="800" fill="#228653">35%</text>
+      <text x="942" y="164" class="sans" font-size="11.5" fill="#525a60">13 nós / 20 letras</text>
+    </g>
+
+    <!-- Painel Esquerdo: Visualização da Árvore -->
+    <rect x="52" y="188" width="756" height="494" rx="15" fill="#ffffff" stroke="#dfe1e2"/>
+    <!-- Toolbar do painel da árvore -->
+    <path d="M52 203 a15 15 0 0 1 15 -15 h726 a15 15 0 0 1 15 15 v27 h-756 z" fill="#f7f7f6"/>
+    <line x1="52" y1="230" x2="808" y2="230" stroke="#dfe1e2"/>
+    <text x="68" y="214" class="sans" font-size="13.5" font-weight="800" fill="#222629">Visualização da árvore</text>
+
+    <!-- Legenda -->
+    <circle cx="242" cy="210" r="4.2" fill="#d99b00"/>
+    <text x="251" y="214" class="sans" font-size="11" fill="#525a60">Percurso</text>
+    <circle cx="316" cy="210" r="4.2" fill="#228653"/>
+    <text x="325" y="214" class="sans" font-size="11" fill="#525a60">Fim (✓)</text>
+    <circle cx="384" cy="210" r="4.2" fill="#1d6fd6"/>
+    <text x="393" y="214" class="sans" font-size="11" fill="#525a60">Prefixo</text>
+    <circle cx="448" cy="210" r="4.2" fill="#c42840"/>
+    <text x="457" y="214" class="sans" font-size="11" fill="#525a60">Poda</text>
+
+    <!-- Botões Zoom -->
+    <g class="mono" font-size="11" fill="#222629">
+      <rect x="650" y="197" width="26" height="24" rx="6" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="663" y="213" text-anchor="middle" font-weight="700">−</text>
+      <text x="698" y="213" text-anchor="middle" fill="#737b80" font-weight="700">100%</text>
+      <rect x="720" y="197" width="26" height="24" rx="6" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="733" y="213" text-anchor="middle" font-weight="700">+</text>
+      <rect x="750" y="197" width="24" height="24" rx="6" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="762" y="213" text-anchor="middle">⤢</text>
+      <rect x="778" y="197" width="24" height="24" rx="6" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="790" y="213" text-anchor="middle">↓</text>
+    </g>
+
+    <!-- Canvas da Árvore -->
+    <rect x="53" y="231" width="754" height="366" fill="#fafaf9"/>
+    <rect x="53" y="231" width="754" height="366" fill="url(#dotGrid)"/>
+
+    <!-- Arestas Bézier -->
+    <g fill="none" stroke-linecap="round">
+      <!-- Percurso ativo até prefixo "ga" (amarelo) -->
+      <path d="M 430 284 C 430 308, 290 308, 290 332" stroke="#d99b00" stroke-width="3"/>
+      <path d="M 290 374 C 290 398, 290 398, 290 422" stroke="#d99b00" stroke-width="3"/>
+      <!-- Subárvore do prefixo "ga" (azul) -->
+      <path d="M 290 464 C 290 486, 170 486, 170 508" stroke="#1d6fd6" stroke-width="2.8"/>
+      <path d="M 170 550 C 170 562, 170 562, 170 572" stroke="#1d6fd6" stroke-width="2.8"/>
+      <path d="M 290 464 C 290 486, 290 486, 290 508" stroke="#1d6fd6" stroke-width="2.8"/>
+      <path d="M 290 550 C 290 562, 290 562, 290 572" stroke="#1d6fd6" stroke-width="2.8"/>
+      <path d="M 290 464 C 290 486, 410 486, 410 508" stroke="#1d6fd6" stroke-width="2.8"/>
+      <path d="M 410 550 C 410 562, 410 562, 410 572" stroke="#1d6fd6" stroke-width="2.8"/>
+      <!-- Ramo direito "pato / pata" (neutro) -->
+      <path d="M 430 284 C 430 308, 600 308, 600 332" stroke="#9aa3ab" stroke-width="2"/>
+      <path d="M 600 374 C 600 398, 600 398, 600 422" stroke="#9aa3ab" stroke-width="2"/>
+      <path d="M 600 464 C 600 486, 600 486, 600 508" stroke="#9aa3ab" stroke-width="2"/>
+      <path d="M 600 550 C 600 562, 540 562, 540 572" stroke="#9aa3ab" stroke-width="2"/>
+      <path d="M 600 550 C 600 562, 660 562, 660 572" stroke="#9aa3ab" stroke-width="2"/>
+    </g>
+
+    <!-- Nós Circulares -->
+    <g filter="url(#nodeShadow)" class="mono" font-size="16" font-weight="800" text-anchor="middle">
+      <!-- Raiz ε -->
+      <circle cx="430" cy="263" r="21" fill="#f7e6eb" stroke="#d99b00" stroke-width="2.6"/>
+      <text x="430" y="268" fill="#222629">ε</text>
+
+      <!-- Nível 1: g (visitado), p -->
+      <circle cx="290" cy="353" r="21" fill="#fef7e0" stroke="#d99b00" stroke-width="2.6"/>
+      <text x="290" y="358" fill="#222629">g</text>
+
+      <circle cx="600" cy="353" r="21" fill="#ffffff" stroke="#cbd0d4" stroke-width="2.4"/>
+      <text x="600" y="358" fill="#222629">p</text>
+
+      <!-- Nível 2: a (raiz do prefixo ga - destaque azul), a (de p) -->
+      <circle cx="290" cy="443" r="25" fill="none" stroke="#1d6fd6" stroke-opacity="0.35" stroke-width="3"/>
+      <circle cx="290" cy="443" r="21" fill="#e6f0fc" stroke="#1d6fd6" stroke-width="2.8"/>
+      <text x="290" y="448" fill="#222629">a</text>
+
+      <circle cx="600" cy="443" r="21" fill="#ffffff" stroke="#cbd0d4" stroke-width="2.4"/>
+      <text x="600" y="448" fill="#222629">a</text>
+
+      <!-- Nível 3: l, m, t (subárvore ga) e t (de pato/pata) -->
+      <circle cx="170" cy="529" r="21" fill="#e6f0fc" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="170" y="534" fill="#222629">l</text>
+
+      <circle cx="290" cy="529" r="21" fill="#e6f0fc" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="290" y="534" fill="#222629">m</text>
+
+      <circle cx="410" cy="529" r="21" fill="#e6f0fc" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="410" y="534" fill="#222629">t</text>
+
+      <circle cx="600" cy="529" r="21" fill="#ffffff" stroke="#cbd0d4" stroke-width="2.4"/>
+      <text x="600" y="534" fill="#222629">t</text>
+
+      <!-- Nível 4 (terminais): o (galo), ç (garça simplificado -> a), o (gato), a (pata), o (pato) -->
+      <!-- galo -->
+      <circle cx="170" cy="576" r="19" fill="#e3f4eb" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="170" y="581" font-size="15" fill="#222629">o</text>
+      <circle cx="185" cy="590" r="8.5" fill="#228653"/>
+      <text x="185" y="594" font-size="11" fill="#ffffff">✓</text>
+
+      <!-- gama -->
+      <circle cx="290" cy="576" r="19" fill="#e3f4eb" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="290" y="581" font-size="15" fill="#222629">a</text>
+      <circle cx="305" cy="590" r="8.5" fill="#228653"/>
+      <text x="305" y="594" font-size="11" fill="#ffffff">✓</text>
+
+      <!-- gato -->
+      <circle cx="410" cy="576" r="19" fill="#e3f4eb" stroke="#1d6fd6" stroke-width="2.5"/>
+      <text x="410" y="581" font-size="15" fill="#222629">o</text>
+      <circle cx="425" cy="590" r="8.5" fill="#228653"/>
+      <text x="425" y="594" font-size="11" fill="#ffffff">✓</text>
+
+      <!-- pata -->
+      <circle cx="540" cy="576" r="19" fill="#e3f4eb" stroke="#228653" stroke-width="2.5"/>
+      <text x="540" y="581" font-size="15" fill="#222629">a</text>
+      <circle cx="555" cy="590" r="8.5" fill="#228653"/>
+      <text x="555" y="594" font-size="11" fill="#ffffff">✓</text>
+
+      <!-- pato -->
+      <circle cx="660" cy="576" r="19" fill="#e3f4eb" stroke="#228653" stroke-width="2.5"/>
+      <text x="660" y="581" font-size="15" fill="#222629">o</text>
+      <circle cx="675" cy="590" r="8.5" fill="#228653"/>
+      <text x="675" y="594" font-size="11" fill="#ffffff">✓</text>
+    </g>
+
+    <!-- Tooltip flutuante exemplo no nó "a" -->
+    <g filter="url(#winShadow)">
+      <rect x="72" y="346" width="168" height="94" rx="10" fill="#ffffff" stroke="#cbd0d4"/>
+      <text x="84" y="366" class="sans" font-size="11.5" font-weight="800" fill="#222629">Nó <tspan class="mono" fill="#9b123b">a</tspan></text>
+      <rect x="176" y="354" width="52" height="17" rx="8.5" fill="#f1f2f3"/>
+      <text x="202" y="366" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#737b80">Interno</text>
+      <text x="84" y="387" class="sans" font-size="11" fill="#525a60">Prefixo:</text>
+      <text x="228" y="387" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#222629">"ga"</text>
+      <text x="84" y="405" class="sans" font-size="11" fill="#525a60">Profundidade:</text>
+      <text x="228" y="405" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#222629">2</text>
+      <text x="84" y="423" class="sans" font-size="11" fill="#525a60">Palavras abaixo:</text>
+      <text x="228" y="423" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#1d6fd6">3</text>
+    </g>
+
+    <!-- Rodapé do Painel da Árvore: Palavras Armazenadas -->
+    <line x1="52" y1="600" x2="808" y2="600" stroke="#dfe1e2"/>
+    <text x="68" y="622" class="sans" font-size="11" font-weight="800" fill="#525a60" letter-spacing="0.5">PALAVRAS ARMAZENADAS (5)</text>
+    <text x="792" y="622" text-anchor="end" class="sans" font-size="11" fill="#737b80">Clique para buscar · × para remover</text>
+
+    <!-- Chips -->
+    <g class="mono" font-size="12" font-weight="700">
+      <rect x="68" y="635" width="66" height="26" rx="13" fill="#e6f0fc" stroke="#1d6fd6"/>
+      <text x="94" y="652" text-anchor="middle" fill="#1d6fd6">galo</text>
+      <text x="122" y="652" text-anchor="middle" fill="#1d6fd6">×</text>
+
+      <rect x="142" y="635" width="74" height="26" rx="13" fill="#e6f0fc" stroke="#1d6fd6"/>
+      <text x="172" y="652" text-anchor="middle" fill="#1d6fd6">gama</text>
+      <text x="204" y="652" text-anchor="middle" fill="#1d6fd6">×</text>
+
+      <rect x="224" y="635" width="66" height="26" rx="13" fill="#e6f0fc" stroke="#1d6fd6"/>
+      <text x="250" y="652" text-anchor="middle" fill="#1d6fd6">gato</text>
+      <text x="278" y="652" text-anchor="middle" fill="#1d6fd6">×</text>
+
+      <rect x="298" y="635" width="66" height="26" rx="13" fill="#f1f2f3" stroke="#dfe1e2"/>
+      <text x="324" y="652" text-anchor="middle" fill="#222629">pata</text>
+      <text x="352" y="652" text-anchor="middle" fill="#737b80">×</text>
+
+      <rect x="372" y="635" width="66" height="26" rx="13" fill="#f1f2f3" stroke="#dfe1e2"/>
+      <text x="398" y="652" text-anchor="middle" fill="#222629">pato</text>
+      <text x="426" y="652" text-anchor="middle" fill="#737b80">×</text>
+    </g>
+
+    <!-- Painel Direito Superior: Operações -->
+    <rect x="822" y="188" width="326" height="308" rx="15" fill="#ffffff" stroke="#dfe1e2"/>
+    <path d="M822 203 a15 15 0 0 1 15 -15 h296 a15 15 0 0 1 15 15 v23 h-326 z" fill="#f7f7f6"/>
+    <line x1="822" y1="226" x2="1148" y2="226" stroke="#dfe1e2"/>
+    <text x="838" y="212" class="sans" font-size="13.5" font-weight="800" fill="#222629">Operações</text>
+
+    <!-- Input -->
+    <text x="838" y="246" class="sans" font-size="11.5" font-weight="700" fill="#525a60">Palavra ou prefixo</text>
+    <text x="1132" y="246" text-anchor="end" class="sans" font-size="10.5" fill="#737b80">Lote: use vírgula</text>
+    <rect x="838" y="253" width="294" height="34" rx="8" fill="#ffffff" stroke="#9b123b" stroke-width="1.6"/>
+    <text x="850" y="275" class="sans" font-size="13.5" fill="#222629">ga</text>
+
+    <!-- Sugestões ao vivo -->
+    <text x="838" y="303" class="sans" font-size="10.5" fill="#737b80">Sugestões:</text>
+    <rect x="896" y="291" width="40" height="17" rx="5" fill="#e6f0fc" stroke="#b9d6f8"/>
+    <text x="916" y="303" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1d6fd6">galo</text>
+    <rect x="942" y="291" width="46" height="17" rx="5" fill="#e6f0fc" stroke="#b9d6f8"/>
+    <text x="965" y="303" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1d6fd6">gama</text>
+    <rect x="994" y="291" width="40" height="17" rx="5" fill="#e6f0fc" stroke="#b9d6f8"/>
+    <text x="1014" y="303" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1d6fd6">gato</text>
+
+    <!-- Botões 2x2 -->
+    <g class="sans" font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="838" y="317" width="143" height="32" rx="8" fill="#8b1739"/>
+      <text x="910" y="337" fill="#ffffff">+ Inserir</text>
+
+      <rect x="989" y="317" width="143" height="32" rx="8" fill="#e4f5ec" stroke="#a6dec1"/>
+      <text x="1060" y="337" fill="#228653">Buscar</text>
+
+      <rect x="838" y="356" width="143" height="32" rx="8" fill="#e6f0fc" stroke="#1d6fd6" stroke-width="1.4"/>
+      <text x="910" y="376" fill="#1d6fd6">Prefixo</text>
+
+      <rect x="989" y="356" width="143" height="32" rx="8" fill="#fce8eb" stroke="#ebb8c0"/>
+      <text x="1060" y="376" fill="#c42840">Remover</text>
+    </g>
+
+    <!-- Utilitários -->
+    <g class="sans" font-size="11.5" font-weight="600" text-anchor="middle" fill="#222629">
+      <rect x="838" y="395" width="93" height="26" rx="7" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="884" y="412">Desfazer</text>
+      <rect x="938" y="395" width="94" height="26" rx="7" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="985" y="412">Limpar</text>
+      <rect x="1039" y="395" width="93" height="26" rx="7" fill="#f1f2f3" stroke="#cbd0d4"/>
+      <text x="1085" y="412">Aleatório</text>
+    </g>
+
+    <!-- Status Box -->
+    <rect x="838" y="431" width="294" height="53" rx="9" fill="#f1f2f3" stroke="#dfe1e2"/>
+    <rect x="838" y="431" width="4" height="53" rx="2" fill="#1d6fd6"/>
+    <text x="850" y="449" class="sans" font-size="12" font-weight="800" fill="#222629">3 sugestões encontradas</text>
+    <rect x="1068" y="437" width="56" height="17" rx="8.5" fill="#ffffff" stroke="#dfe1e2"/>
+    <text x="1096" y="449" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#525a60">O(2 + k)</text>
+    <text x="850" y="469" class="sans" font-size="11" fill="#525a60">Prefixo "ga": galo, gama, gato.</text>
+
+    <!-- Painel Direito Inferior: Pseudocódigo -->
+    <rect x="822" y="508" width="326" height="174" rx="15" fill="#ffffff" stroke="#dfe1e2"/>
+    <path d="M822 523 a15 15 0 0 1 15 -15 h296 a15 15 0 0 1 15 15 v21 h-326 z" fill="#f7f7f6"/>
+    <line x1="822" y1="544" x2="1148" y2="544" stroke="#dfe1e2"/>
+    <rect x="834" y="515" width="94" height="22" rx="6" fill="#f7e6eb"/>
+    <text x="881" y="530" text-anchor="middle" class="sans" font-size="11.5" font-weight="800" fill="#9b123b">Pseudocódigo</text>
+    <text x="958" y="530" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#737b80">Histórico</text>
+    <text x="1134" y="530" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#737b80">buscarPrefixo()</text>
+
+    <rect x="834" y="554" width="302" height="116" rx="9" fill="#f3f4f6" stroke="#dfe1e2"/>
+    <g class="mono" font-size="10.8" fill="#525a60">
+      <text x="844" y="571">1  atual ← raiz (ε)</text>
+      <text x="844" y="588">2  para cada letra c em prefixo:</text>
+      <text x="844" y="605">3    se c não está em atual.filhos:</text>
+      <text x="844" y="622">4      retornar [] (vazio)</text>
+      <text x="844" y="639">5    atual ← atual.filhos[c]</text>
+      <!-- Linha ativa destacada -->
+      <rect x="835" y="646" width="300" height="20" fill="#dcf2e6"/>
+      <rect x="835" y="646" width="3" height="20" fill="#228653"/>
+      <text x="844" y="660" fill="#1b242a" font-weight="700">6  retornar coletarPalavras(atual)</text>
+    </g>
+  </g>
+</svg>

@@ -115,8 +115,8 @@ Considere:
 ### Opção 1 — Abrir direto no navegador (mais simples)
 1. Faça o download ou clone este repositório:
    ```bash
-   git clone https://github.com/SEU-USUARIO/simulador-trie.git
-   cd simulador-trie
+   git clone https://github.com/fabio-f-salvador/Simulador-Arvore-Trie.git
+   cd Simulador-Arvore-Trie
    ```
 2. Abra o arquivo `index.html` com um duplo clique no seu navegador favorito.
 

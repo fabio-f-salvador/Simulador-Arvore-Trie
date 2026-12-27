@@ -7,8 +7,7 @@
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/CSS)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript)
-[![Zero Dependencies](https://img.shields.io/badge/Dependências-Zero-228653?style=for-the-badge)](#como-usar)
-[![Licença MIT](https://img.shields.io/badge/Licença-MIT-9b123b?style=for-the-badge)](#licença)
+
 
 [Sobre](#-sobre-o-projeto) •
 [Preview](#-preview-da-interface) •

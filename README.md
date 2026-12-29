@@ -2,8 +2,9 @@
 
 # 🌳 Simulador de Árvore Trie
 
-**Visualizador interativo, animado e autocontido de Árvore Trie (Árvore de Prefixos) desenvolvido em HTML, CSS e JavaScript puro.**
+**Visualizador interativo de Árvore Trie (HTML, CSS e JavaScript puro) acompanhado de implementação completa em C (C11).**
 
+[![C](https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=black)](#implementação-em-c)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/CSS)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript)
@@ -12,6 +13,7 @@
 [Sobre](#-sobre-o-projeto) •
 [Preview](#-preview-da-interface) •
 [Funcionalidades](#-funcionalidades) •
+[Implementação em C](#-implementação-em-c) •
 [Como funciona](#-como-funciona-uma-árvore-trie) •
 [Complexidade](#-análise-de-complexidade) •
 [Como usar](#-como-usar) •
@@ -33,7 +35,9 @@
 
 O **Simulador de Árvore Trie** é uma ferramenta educacional interativa que permite explorar, passo a passo, como uma **Trie** (também conhecida como *Árvore de Prefixos*) armazena palavras compartilhando prefixos comuns na memória.
 
-Todo o projeto vive em um único arquivo [`index.html`](./index.html) **sem nenhuma dependência externa**, pronto para ser aberto diretamente no navegador, hospedado no GitHub Pages ou embutido via `<iframe>` em plataformas de ensino (com ajuste automático de altura).
+O repositório inclui **duas implementações sem dependências externas**:
+- **Simulador Web Interativo** em [`index.html`](./index.html) (HTML + CSS + JS puro), pronto para abrir direto no navegador, hospedar no GitHub Pages ou embutir via `<iframe>`.
+- **Implementação Nativa em C (C11)** em [`c/`](./c/), com gerenciamento explícito de memória, poda recursiva, autocomplete, visualização ASCII no terminal e suíte de testes unitários.
 
 ---
 
@@ -106,6 +110,50 @@ Considere:
 | **Busca por Prefixo** | `O(m + k)` | `O(m)` até o prefixo + travessia da subárvore |
 | **Remoção** | `O(m)` | Desmarca o terminal e poda nós órfãos no caminho de volta |
 | **Espaço** | `O(N)` | Reduzido proporcionalmente ao compartilhamento de prefixos |
+
+---
+
+## ⚙️ Implementação em C
+
+A pasta [`c/`](./c/) traz uma implementação modular em **C11 puro**, ideal para estudo de ponteiros, alocação dinâmica e estruturas de dados:
+
+- [`c/trie.h`](./c/trie.h) — Structs (`TrieNode`, `Trie`, `TrieEstatisticas`) e protótipos da API.
+- [`c/trie.c`](./c/trie.c) — Inserção, busca exata, busca por prefixo, autocomplete, remoção com poda recursiva de nós órfãos, liberação completa de memória (`free`), métricas e impressão em árvore no terminal.
+- [`c/main.c`](./c/main.c) — Menu interativo via terminal e testes unitários automatizados com `assert`.
+
+### Compilar e executar
+
+```bash
+# Compilar com GCC
+gcc -std=c11 -Wall -Wextra -Wpedantic c/trie.c c/main.c -o trie
+
+# Executar o menu interativo
+./trie
+
+# Executar os testes unitários
+./trie --test
+```
+
+> No Windows (PowerShell/CMD), execute `.\trie.exe` ou `.\trie.exe --test`.
+
+### Exemplo de visualização no terminal
+
+```text
+(raiz)
+|-- g
+|   `-- a
+|       |-- l
+|       |   `-- o [fim]
+|       |-- m
+|       |   `-- a [fim]
+|       `-- t
+|           `-- o [fim]
+`-- p
+    `-- a
+        `-- t
+            |-- a [fim]
+            `-- o [fim]
+```
 
 ---
 
